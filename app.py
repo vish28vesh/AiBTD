@@ -50,9 +50,10 @@ def predict():
     filename = secure_filename(file.filename)
     filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
     file.save(filepath)
-    print("Saved file to:", filepath)
 
     try:
+        print("Saved file to:", filepath)
+
         image_input = preprocess_image(filepath)
         print("Image shape:", image_input.shape)
 
@@ -78,11 +79,14 @@ def predict():
         return jsonify(result)
 
     except Exception as e:
-    app.logger.error(traceback.format_exc())  # Print full traceback to Render logs
-    return jsonify({
-        'error': str(e),
-        'traceback': traceback.format_exc()
-    }), 500
+        import traceback
+
+        app.logger.error(traceback.format_exc())
+
+        return jsonify({
+            'error': str(e),
+            'traceback': traceback.format_exc()
+        }), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
