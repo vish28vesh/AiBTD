@@ -54,12 +54,12 @@ def predict():
 
     try:
         image_input = preprocess_image(filepath)
-	print("Image shape:", image_input.shape)
+        print("Image shape:", image_input.shape)
 
-	prediction = model.predict(image_input)
+        prediction = model.predict(image_input)
 
-	print("Prediction:", prediction)
-	print("Prediction shape:", prediction.shape)
+        print("Prediction:", prediction)
+        print("Prediction shape:", prediction.shape)
 
         prob_normal = float(prediction[0][0])
         prob_tumor = float(prediction[0][1])
