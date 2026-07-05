@@ -16,6 +16,8 @@ MODEL_PATH = os.path.join(BASE_DIR, "brain_tumor_cnn_v2.h5")
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10MB max
 
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
 # Load model once at startup
 model = load_model(MODEL_PATH)
 
@@ -74,6 +76,5 @@ def predict():
         return jsonify({'error': f'Prediction failed: {str(e)}'}), 500
 
 if __name__ == "__main__":
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
