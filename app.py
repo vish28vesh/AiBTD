@@ -1,6 +1,7 @@
 import os
 import numpy as np
 import cv2
+import traceback
 from flask import Flask, request, render_template, jsonify
 from werkzeug.utils import secure_filename
 from tensorflow.keras.models import load_model
@@ -12,14 +13,12 @@ UPLOAD_FOLDER = os.path.join('static', 'uploads')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "brain_tumor_cnn_v2.h5")
+model = load_model(MODEL_PATH, compile=False)
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10MB max
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-
-# Load model once at startup
-model = load_model(MODEL_PATH)
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -51,10 +50,16 @@ def predict():
     filename = secure_filename(file.filename)
     filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
     file.save(filepath)
+    print("Saved file to:", filepath)
 
     try:
         image_input = preprocess_image(filepath)
-        prediction = model.predict(image_input)
+	print("Image shape:", image_input.shape)
+
+	prediction = model.predict(image_input)
+
+	print("Prediction:", prediction)
+	print("Prediction shape:", prediction.shape)
 
         prob_normal = float(prediction[0][0])
         prob_tumor = float(prediction[0][1])
@@ -73,7 +78,11 @@ def predict():
         return jsonify(result)
 
     except Exception as e:
-        return jsonify({'error': f'Prediction failed: {str(e)}'}), 500
+    app.logger.error(traceback.format_exc())  # Print full traceback to Render logs
+    return jsonify({
+        'error': str(e),
+        'traceback': traceback.format_exc()
+    }), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
